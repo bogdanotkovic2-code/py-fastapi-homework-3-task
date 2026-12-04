@@ -53,20 +53,19 @@ async def register_user(
     user_data: UserRegistrationRequestSchema,
     db: AsyncSession = Depends(get_db),
 ) -> UserRegistrationResponseSchema:
-    if await get_user_by_email(db, user_data.email):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"A user with this email {user_data.email} "
-            f"already exists.",
-        )
-
-    user_group = await db.scalar(
-        select(UserGroupModel).where(
-            UserGroupModel.name == UserGroupEnum.USER
-        )
-    )
-
     try:
+        if await get_user_by_email(db, user_data.email):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"A user with this email {user_data.email} "
+                f"already exists.",
+            )
+
+        user_group = await db.scalar(
+            select(UserGroupModel).where(
+                UserGroupModel.name == UserGroupEnum.USER
+            )
+        )
         if user_group is None:
             raise LookupError("Default user group not found.")
 
@@ -81,6 +80,8 @@ async def register_user(
         db.add(ActivationTokenModel(user_id=cast(int, new_user.id)))
         await db.commit()
         await db.refresh(new_user)
+    except HTTPException:
+        raise
     except Exception:
         await db.rollback()
         raise HTTPException(

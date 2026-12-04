@@ -65,13 +65,11 @@ async def register_user(
             UserGroupModel.name == UserGroupEnum.USER
         )
     )
-    if user_group is None:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Default user group not found.",
-        )
 
     try:
+        if user_group is None:
+            raise LookupError("Default user group not found.")
+
         new_user = UserModel.create(
             email=user_data.email,
             raw_password=user_data.password,
@@ -83,7 +81,7 @@ async def register_user(
         db.add(ActivationTokenModel(user_id=cast(int, new_user.id)))
         await db.commit()
         await db.refresh(new_user)
-    except SQLAlchemyError:
+    except Exception:
         await db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

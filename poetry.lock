@@ -2296,4 +2296,4 @@ standard = ["colorama (>=0.4) ; sys_platform == \"win32\"", "httptools (>=0.6.3)
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "210f3d53fd7da40270980191c34cfbbe810b8d8e381caba639aeba9f5330fde6"
+content-hash = "4273ea429517122877eb8a5619da539b65d49aa80948f5f024cb58957b770260"
